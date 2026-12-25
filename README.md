@@ -6,9 +6,9 @@
 
 **Bahasa:** [Bahasa Indonesia](#bahasa-indonesia) · [English](#english) · [Dokumentasi installer lengkap](installer/README.md)
 
-> **Catatan repo:** Repositori ini **hanya berisi installer** (`install.sh`, `installer/install.sh`, dan dokumentasinya). Source dan build aplikasi (`src/curs`, `tests`, `build.py`, `dist/curs`) dikelola terpisah dan tidak di-upload ke sini. Artefak `dist/curs` + `dist/curs.sha256` di-host di URL publik Anda dan ditunjuk lewat `CURS_APP_URL`.
+> **Catatan repo:** Repositori ini **hanya berisi installer** (`install.sh`, `installer/install.sh`, dan dokumentasinya). Source aplikasi dikelola terpisah dan tidak di-upload ke sini; artefak build (`dist/curs` + `dist/curs.sha256`) di-host di repo terpisah **[alip-sigma/curs-build](https://github.com/alip-sigma/curs-build)**. Installer memakai default `CURS_APP_URL=https://raw.githubusercontent.com/alip-sigma/curs-build/main`.
 >
-> **Repo note:** This repository **only contains the installer** (`install.sh`, `installer/install.sh`, and its docs). The app source and build (`src/curs`, `tests`, `build.py`, `dist/curs`) are maintained separately and are not uploaded here. The `dist/curs` + `dist/curs.sha256` artifacts are hosted at your public URL and referenced via `CURS_APP_URL`.
+> **Repo note:** This repository **only contains the installer** (`install.sh`, `installer/install.sh`, and its docs). The app source is maintained separately and is not uploaded here; the build artifacts (`dist/curs` + `dist/curs.sha256`) are hosted in the separate **[alip-sigma/curs-build](https://github.com/alip-sigma/curs-build)** repository. The installer defaults to `CURS_APP_URL=https://raw.githubusercontent.com/alip-sigma/curs-build/main`.
 
 ---
 
@@ -34,18 +34,16 @@ Installer `curs` adalah skrip Bash mandiri dengan antarmuka **Bahasa Indonesia /
 
 ### 🚀 Instalasi
 
-Build aplikasi di-host terpisah. Arahkan `CURS_APP_URL` ke URL dasar yang memuat `dist/curs` dan `dist/curs.sha256`:
+Build aplikasi di-host terpisah di repo artefak **[alip-sigma/curs-build](https://github.com/alip-sigma/curs-build)** (hanya berisi `dist/curs` + `dist/curs.sha256`). Installer sudah memakai default `CURS_APP_URL=https://raw.githubusercontent.com/alip-sigma/curs-build/main`, jadi cukup satu perintah:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/alip-sigma/curs/main/install.sh \
-  | CURS_APP_URL="<URL_APP>" bash
+curl -fsSL https://raw.githubusercontent.com/alip-sigma/curs/main/install.sh | bash
 ```
 
 **Non-interaktif:**
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/alip-sigma/curs/main/install.sh \
-  | CURS_APP_URL="<URL_APP>" bash -s -- --yes
+curl -fsSL https://raw.githubusercontent.com/alip-sigma/curs/main/install.sh | bash -s -- --yes
 ```
 
 **Dari checkout git:**
@@ -55,9 +53,7 @@ git clone https://github.com/alip-sigma/curs.git curs && cd curs
 bash installer/install.sh
 ```
 
-> `CURS_APP_URL` wajib di mode unduh. Jika workspace lokal memiliki `dist/curs` + `dist/curs.sha256` di sebelah folder `installer/`, installer memakai artefak lokal itu. Paksa unduh dengan `CURS_FORCE_DOWNLOAD=1`.
->
-> Pipe note: letakkan `CURS_APP_URL=...` **setelah** tanda `|` (atau `export` lebih dulu) agar diteruskan ke `bash`.
+> Untuk memakai hosting artefak lain, timpa `CURS_APP_URL` (letakkan **setelah** tanda `|`, mis. `curl -fsSL ... | CURS_APP_URL="<URL_APP>" bash`, atau `export` lebih dulu). Jika workspace lokal memiliki `dist/curs` + `dist/curs.sha256` di sebelah folder `installer/`, installer memakai artefak lokal itu; paksa unduh dengan `CURS_FORCE_DOWNLOAD=1`.
 
 ### 🧭 Opsi & lingkungan
 
@@ -71,8 +67,8 @@ bash installer/install.sh
 
 | Variabel | Default | Fungsi |
 |---|---|---|
-| `CURS_APP_URL` | kosong | URL dasar hosting `dist/curs` + `dist/curs.sha256` (wajib di mode unduh). |
-| `CURS_REPO_URL` | kosong | Alias lama untuk `CURS_APP_URL`. |
+| `CURS_APP_URL` | `https://raw.githubusercontent.com/alip-sigma/curs-build/main` | URL dasar hosting `dist/curs` + `dist/curs.sha256`. |
+| `CURS_REPO_URL` | kosong | Alias lama untuk `CURS_APP_URL` (menimpa default bila diisi). |
 | `CURS_INSTALLER_URL` | `https://raw.githubusercontent.com/alip-sigma/curs/main` | URL dasar repo installer ini (dipakai bootstrap untuk mengunduh `installer/install.sh`). |
 | `CURS_LANG` | ikut config / `id` | Bahasa awal bila config belum ada. |
 | `CURS_FORCE_DOWNLOAD` | `0` | `1` = abaikan `dist/` lokal dan unduh dari `CURS_APP_URL`. |
@@ -124,18 +120,16 @@ The `curs` installer is a self-contained Bash script with a **Bahasa Indonesia /
 
 ### 🚀 Installation
 
-The app build is hosted separately. Point `CURS_APP_URL` at the base URL that serves `dist/curs` and `dist/curs.sha256`:
+The app build is hosted separately in the **[alip-sigma/curs-build](https://github.com/alip-sigma/curs-build)** artifact repository (only `dist/curs` + `dist/curs.sha256`). The installer already defaults to `CURS_APP_URL=https://raw.githubusercontent.com/alip-sigma/curs-build/main`, so one command is enough:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/alip-sigma/curs/main/install.sh \
-  | CURS_APP_URL="<URL_APP>" bash
+curl -fsSL https://raw.githubusercontent.com/alip-sigma/curs/main/install.sh | bash
 ```
 
 **Non-interactive:**
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/alip-sigma/curs/main/install.sh \
-  | CURS_APP_URL="<URL_APP>" bash -s -- --yes
+curl -fsSL https://raw.githubusercontent.com/alip-sigma/curs/main/install.sh | bash -s -- --yes
 ```
 
 **From a git checkout:**
@@ -145,9 +139,7 @@ git clone https://github.com/alip-sigma/curs.git curs && cd curs
 bash installer/install.sh
 ```
 
-> `CURS_APP_URL` is required in download mode. If your local workspace has `dist/curs` + `dist/curs.sha256` next to the `installer/` folder, the installer uses those local artifacts. Force download with `CURS_FORCE_DOWNLOAD=1`.
->
-> Pipe note: put `CURS_APP_URL=...` **after** the `|` (or `export` it first) so it reaches `bash`.
+> To use a different artifact host, override `CURS_APP_URL` (put it **after** the `|`, e.g. `curl -fsSL ... | CURS_APP_URL="<URL_APP>" bash`, or `export` it first). If your local workspace has `dist/curs` + `dist/curs.sha256` next to the `installer/` folder, the installer uses those local artifacts; force download with `CURS_FORCE_DOWNLOAD=1`.
 
 ### 🧭 Options & environment
 
@@ -161,8 +153,8 @@ bash installer/install.sh
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `CURS_APP_URL` | empty | Base URL hosting `dist/curs` + `dist/curs.sha256` (required in download mode). |
-| `CURS_REPO_URL` | empty | Legacy alias for `CURS_APP_URL`. |
+| `CURS_APP_URL` | `https://raw.githubusercontent.com/alip-sigma/curs-build/main` | Base URL hosting `dist/curs` + `dist/curs.sha256`. |
+| `CURS_REPO_URL` | empty | Legacy alias for `CURS_APP_URL` (overrides the default when set). |
 | `CURS_INSTALLER_URL` | `https://raw.githubusercontent.com/alip-sigma/curs/main` | Base URL of this installer repository (used by the bootstrap to download `installer/install.sh`). |
 | `CURS_LANG` | config / `id` | Initial language when no config exists. |
 | `CURS_FORCE_DOWNLOAD` | `0` | `1` = ignore local `dist/` and download from `CURS_APP_URL`. |

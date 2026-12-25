@@ -18,6 +18,7 @@ APP_VERSION="0.1.0"
 INSTALLER_LABEL="installer"
 WIN2XCUR_VERSION="0.2.1"
 DEFAULT_INSTALLER_URL="https://raw.githubusercontent.com/alip-sigma/curs/main"
+DEFAULT_APP_URL="https://raw.githubusercontent.com/alip-sigma/curs-build/main"
 WIN2XCUR_JSON_URL="${CURS_WIN2XCUR_JSON_URL:-https://pypi.org/pypi/win2xcur/${WIN2XCUR_VERSION}/json}"
 
 ORIG_ARGS=("$@")
@@ -224,7 +225,7 @@ declare -A M_ID=(
   [log_none]="tidak ada"
   [log_unknown]="tidak diketahui"
   [step_default]="menjalankan installer"
-  [help_text]="curs installer — pasang, perbaiki, perbarui, atau copot curs\n\nPemakaian:\n  curl -fsSL <URL_INSTALLER>/install.sh | CURS_APP_URL=<URL_APP> bash\n  bash installer/install.sh [opsi]\n\nOpsi:\n  -y, --yes          non-interaktif: pasang curs + win2xcur dengan default\n      --lang id|en   pilih bahasa antarmuka dan simpan ke config\n      --uninstall    buka alur uninstall (dengan --yes: tanpa tanya, state/log/tema dipertahankan)\n  -h, --help         tampilkan bantuan ini\n      --version      tampilkan versi\n\nLingkungan:\n  CURS_APP_URL           URL dasar yang menyediakan dist/curs dan dist/curs.sha256\n                         (wajib saat mengunduh; build aplikasi di-host terpisah)\n  CURS_REPO_URL          alias lama untuk CURS_APP_URL\n  CURS_INSTALLER_URL     URL dasar repo installer ini (default: %s)\n  CURS_LANG=id|en        bahasa awal bila config belum ada\n  CURS_FORCE_DOWNLOAD=1  abaikan dist/ lokal, unduh dari CURS_APP_URL\n\nKomponen yang bisa dipilih:\n  curs         aplikasi TUI (zipapp) ke ~/.local/bin/curs\n  win2xcur     versi 0.2.1 di venv privat ~/.local/share/curs/venv (default)\n  ImageMagick  paket sistem lewat package manager distro (butuh sudo, ditanya dulu)\n\nTanpa telemetri. Tidak ada yang diubah tanpa konfirmasi. Aman dijalankan ulang.\n"
+  [help_text]="curs installer — pasang, perbaiki, perbarui, atau copot curs\n\nPemakaian:\n  curl -fsSL <URL_INSTALLER>/install.sh | bash\n  bash installer/install.sh [opsi]\n\nOpsi:\n  -y, --yes          non-interaktif: pasang curs + win2xcur dengan default\n      --lang id|en   pilih bahasa antarmuka dan simpan ke config\n      --uninstall    buka alur uninstall (dengan --yes: tanpa tanya, state/log/tema dipertahankan)\n  -h, --help         tampilkan bantuan ini\n      --version      tampilkan versi\n\nLingkungan:\n  CURS_APP_URL           URL dasar yang menyediakan dist/curs dan dist/curs.sha256\n                         (default: %s; build aplikasi di-host terpisah)\n  CURS_REPO_URL          alias lama untuk CURS_APP_URL\n  CURS_INSTALLER_URL     URL dasar repo installer ini (default: %s)\n  CURS_LANG=id|en        bahasa awal bila config belum ada\n  CURS_FORCE_DOWNLOAD=1  abaikan dist/ lokal, unduh dari CURS_APP_URL\n\nKomponen yang bisa dipilih:\n  curs         aplikasi TUI (zipapp) ke ~/.local/bin/curs\n  win2xcur     versi 0.2.1 di venv privat ~/.local/share/curs/venv (default)\n  ImageMagick  paket sistem lewat package manager distro (butuh sudo, ditanya dulu)\n\nTanpa telemetri. Tidak ada yang diubah tanpa konfirmasi. Aman dijalankan ulang.\n"
 )
 
 declare -A M_EN=(
@@ -379,7 +380,7 @@ declare -A M_EN=(
   [log_none]="none"
   [log_unknown]="unknown"
   [step_default]="running installer"
-  [help_text]="curs installer — install, repair, update, or uninstall curs\n\nUsage:\n  curl -fsSL <URL_INSTALLER>/install.sh | CURS_APP_URL=<URL_APP> bash\n  bash installer/install.sh [options]\n\nOptions:\n  -y, --yes          non-interactive: install curs + win2xcur with defaults\n      --lang id|en   choose interface language and save it to config\n      --uninstall    open the uninstall flow (with --yes: no prompts, keeps state/logs/themes)\n  -h, --help         show this help\n      --version      show version\n\nEnvironment:\n  CURS_APP_URL           base URL hosting dist/curs and dist/curs.sha256\n                         (required when downloading; the app build is hosted separately)\n  CURS_REPO_URL          legacy alias for CURS_APP_URL\n  CURS_INSTALLER_URL     base URL of this installer repository (default: %s)\n  CURS_LANG=id|en        initial language when config is missing\n  CURS_FORCE_DOWNLOAD=1  ignore local dist/, download from CURS_APP_URL\n\nSelectable components:\n  curs         TUI app (zipapp) to ~/.local/bin/curs\n  win2xcur     version 0.2.1 in private venv ~/.local/share/curs/venv (default)\n  ImageMagick  system package via distro package manager (needs sudo, asks first)\n\nNo telemetry. Nothing changes without confirmation. Safe to re-run.\n"
+  [help_text]="curs installer — install, repair, update, or uninstall curs\n\nUsage:\n  curl -fsSL <URL_INSTALLER>/install.sh | bash\n  bash installer/install.sh [options]\n\nOptions:\n  -y, --yes          non-interactive: install curs + win2xcur with defaults\n      --lang id|en   choose interface language and save it to config\n      --uninstall    open the uninstall flow (with --yes: no prompts, keeps state/logs/themes)\n  -h, --help         show this help\n      --version      show version\n\nEnvironment:\n  CURS_APP_URL           base URL hosting dist/curs and dist/curs.sha256\n                         (default: %s; the app build is hosted separately)\n  CURS_REPO_URL          legacy alias for CURS_APP_URL\n  CURS_INSTALLER_URL     base URL of this installer repository (default: %s)\n  CURS_LANG=id|en        initial language when config is missing\n  CURS_FORCE_DOWNLOAD=1  ignore local dist/, download from CURS_APP_URL\n\nSelectable components:\n  curs         TUI app (zipapp) to ~/.local/bin/curs\n  win2xcur     version 0.2.1 in private venv ~/.local/share/curs/venv (default)\n  ImageMagick  system package via distro package manager (needs sudo, asks first)\n\nNo telemetry. Nothing changes without confirmation. Safe to re-run.\n"
 )
 
 t() {
@@ -1374,7 +1375,7 @@ file_url_for() {
 install_curs_component() {
   local artifact="" sumfile="" local_mode=0
   FAILED_STEP="$(t step_resolve_curs)"
-  local base="${CURS_APP_URL:-${CURS_REPO_URL:-}}"
+  local base="${CURS_APP_URL:-${CURS_REPO_URL:-$DEFAULT_APP_URL}}"
   base="${base%/}"
 
   if [[ "${CURS_FORCE_DOWNLOAD:-0}" != "1" && -n "$SCRIPT_DIR" ]]; then
@@ -2026,7 +2027,7 @@ main() {
   init_language_early
 
   if (( SHOW_HELP == 1 )); then
-    printf -- "$(t help_text)" "$DEFAULT_INSTALLER_URL"
+    printf -- "$(t help_text)" "$DEFAULT_APP_URL" "$DEFAULT_INSTALLER_URL"
     return 0
   fi
   if (( SHOW_VERSION == 1 )); then

@@ -35,23 +35,19 @@ Installer `curs` adalah skrip Bash mandiri di folder `installer/` (`installer/in
 
 ### 🚀 Instalasi cepat
 
-Repo `alip-sigma/curs` **hanya berisi installer**. Build aplikasi (`dist/curs` + `dist/curs.sha256`) di-host terpisah di URL publik Anda. Arahkan `CURS_APP_URL` ke URL dasar yang memuat keduanya (installer mengunduh `<CURS_APP_URL>/dist/curs` dan `<CURS_APP_URL>/dist/curs.sha256`):
+Repo `alip-sigma/curs` **hanya berisi installer**. Build aplikasi (`dist/curs` + `dist/curs.sha256`) di-host terpisah di repo artefak **[alip-sigma/curs-build](https://github.com/alip-sigma/curs-build)**. Installer memakai default `CURS_APP_URL=https://raw.githubusercontent.com/alip-sigma/curs-build/main` (mengunduh `<CURS_APP_URL>/dist/curs` dan `<CURS_APP_URL>/dist/curs.sha256`):
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/alip-sigma/curs/main/install.sh \
-  | CURS_APP_URL="<URL_APP>" bash
+curl -fsSL https://raw.githubusercontent.com/alip-sigma/curs/main/install.sh | bash
 ```
 
 Bootstrap di akar repo (`install.sh`) menjalankan `installer/install.sh` dari checkout lokal; saat dipipe ia mengunduh `installer/install.sh` dari repo installer (`CURS_INSTALLER_URL`, default `https://raw.githubusercontent.com/alip-sigma/curs/main`). Anda juga bisa memanggil installer langsung:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/alip-sigma/curs/main/installer/install.sh \
-  | CURS_APP_URL="<URL_APP>" bash
+curl -fsSL https://raw.githubusercontent.com/alip-sigma/curs/main/installer/install.sh | bash
 ```
 
-> `CURS_APP_URL` wajib di mode unduh. Tanpa itu installer berhenti dengan pesan jelas dan menulis log error. Build/app tidak pernah diunduh dari repo installer ini.
->
-> Catatan pipeline: variabel lingkungan yang ditulis sebelum `curl` tidak otomatis diteruskan ke `bash`. Letakkan setelah `|` seperti contoh di atas, atau ekspor lebih dulu: `export CURS_APP_URL="<URL_APP>"`.
+> Ingin hosting artefak lain? Timpa `CURS_APP_URL` setelah tanda `|`: `curl -fsSL .../install.sh | CURS_APP_URL="<URL_APP>" bash` (atau `export` lebih dulu). Build/app tidak pernah diunduh dari repo installer ini.
 
 **Dari checkout git (memakai `dist/` lokal bila ada):**
 
@@ -60,13 +56,12 @@ git clone https://github.com/alip-sigma/curs.git curs && cd curs
 bash installer/install.sh
 ```
 
-Bila workspace pengembangan Anda juga memiliki `dist/curs` dan `dist/curs.sha256` di sebelah folder `installer/`, installer memakai artefak lokal itu (lebih cepat dan offline untuk komponen `curs`). Paksa unduh dari `CURS_APP_URL` dengan `CURS_FORCE_DOWNLOAD=1`.
+Bila workspace pengembangan Anda juga memiliki `dist/curs` dan `dist/curs.sha256` di sebelah folder `installer/`, installer memakai artefak lokal itu (lebih cepat dan offline untuk komponen `curs`). Paksa unduh dari `CURS_APP_URL` dengan `CURS_FORCE_DOWNLOAD=1` (mis. `CURS_FORCE_DOWNLOAD=1 bash installer/install.sh`).
 
 **Non-interaktif (default aman: `curs` + `win2xcur`, lokasi `~/.local/bin`, tanpa sudo):**
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/alip-sigma/curs/main/install.sh \
-  | CURS_APP_URL="<URL_APP>" bash -s -- --yes
+curl -fsSL https://raw.githubusercontent.com/alip-sigma/curs/main/install.sh | bash -s -- --yes
 # atau dari checkout lokal:
 bash installer/install.sh --yes --lang en
 ```
@@ -101,8 +96,8 @@ Saat dijalankan di terminal, installer menampilkan menu panah. Tombol: **↑/↓
 
 | Variabel | Default | Fungsi |
 |---|---|---|
-| `CURS_APP_URL` | kosong | URL dasar yang menyediakan `dist/curs` dan `dist/curs.sha256` (boleh `file://...`). **Wajib** di mode unduh; build aplikasi di-host terpisah dari repo installer. |
-| `CURS_REPO_URL` | kosong | Alias lama untuk `CURS_APP_URL` (tetap didukung agar skrip lama tidak rusak). |
+| `CURS_APP_URL` | `https://raw.githubusercontent.com/alip-sigma/curs-build/main` | URL dasar yang menyediakan `dist/curs` dan `dist/curs.sha256` (boleh `file://...`). Build aplikasi di-host terpisah di repo `curs-build`. |
+| `CURS_REPO_URL` | kosong | Alias lama untuk `CURS_APP_URL` (menimpa default bila diisi; tetap didukung agar skrip lama tidak rusak). |
 | `CURS_INSTALLER_URL` | `https://raw.githubusercontent.com/alip-sigma/curs/main` | URL dasar repo installer; dipakai bootstrap `install.sh` saat dipipe untuk mengunduh `installer/install.sh`. |
 | `CURS_LANG` | ikut config / `id` | Bahasa awal antarmuka installer/aplikasi bila config belum ada atau flag `--lang` tidak diberikan. |
 | `CURS_FORCE_DOWNLOAD` | `0` | `1` = abaikan `dist/` lokal dan unduh paksa dari `CURS_APP_URL`. |
@@ -154,8 +149,8 @@ Yang dilakukan:
 | Gejala | Solusi |
 |---|---|
 | `curs: ... belum ada di PATH` | Jalankan `export PATH="$HOME/.local/bin:$PATH"` atau tambahkan ke `~/.bashrc`/`~/.zshrc` (petunjuk fish juga ditampilkan). |
-| Checksum tidak cocok / `dist/curs.sha256` hilang | Untuk artefak lokal, bangun ulang `dist/curs` + `dist/curs.sha256` di workspace app lalu ulangi. Untuk mode unduh, pastikan `CURS_APP_URL` benar dan URL tersebut memuat `dist/curs` + `dist/curs.sha256`. |
-| `CURS_APP_URL belum diatur` | Host `dist/curs` dan `dist/curs.sha256` di URL publik, lalu jalankan ulang dengan `CURS_APP_URL="<URL_APP>"` setelah tanda `|` pada perintah pipe (atau ekspor dulu). |
+| Checksum tidak cocok / `dist/curs.sha256` hilang | Untuk artefak lokal, bangun ulang `dist/curs` + `dist/curs.sha256` di workspace app lalu ulangi. Untuk mode unduh, pastikan `CURS_APP_URL` benar (default repo `alip-sigma/curs-build`) dan URL tersebut memuat `dist/curs` + `dist/curs.sha256`. |
+| Unduhan `dist/curs` gagal | Cek koneksi dan apakah `https://raw.githubusercontent.com/alip-sigma/curs-build/main/dist/curs` (atau `CURS_APP_URL` Anda) bisa diakses lewat `curl -fsSL`. |
 | `win2xcur` gagal dipasang | Pada Debian/Ubuntu pastikan `python3-venv` terpasang. Aplikasi tetap berjalan memakai konverter bawaan bila `win2xcur` gagal saat runtime. Untuk konversi via `win2xcur`, pastikan ImageMagick/`libmagickwand-dev` terpasang. |
 | `Butuh terminal interaktif` | Jalankan dari terminal, atau pakai `--yes` untuk mode non-interaktif. |
 | Ingin tanpa menu | `bash installer/install.sh --yes` (default aman). |
@@ -198,7 +193,7 @@ Repo ini sengaja **hanya memuat installer**:
 └── README.md                  # halaman depan repo installer
 ```
 
-Source dan build aplikasi (`src/curs/`, `tests/`, `build.py`, `dist/curs`) dikelola **terpisah** di workspace pengembangan lokal dan tidak di-upload ke repo ini. Artefak `dist/curs` + `dist/curs.sha256` perlu di-host di URL publik yang ditunjuk `CURS_APP_URL` agar mode unduh bekerja.
+Source dan build aplikasi (`src/curs/`, `tests/`, `build.py`, `dist/curs`) dikelola **terpisah** di workspace pengembangan lokal dan tidak di-upload ke repo ini. Artefak `dist/curs` + `dist/curs.sha256` di-host di repo publik terpisah **`alip-sigma/curs-build`**; `CURS_APP_URL` default mengarah ke sana. Setelah membangun ulang app, unggah ulang kedua artefak itu ke `curs-build` agar versi yang diunduh installer terbaru.
 
 - Di workspace pengembangan lokal (berisi app + tests): bangun ulang artefak dengan `python3 build.py` (menulis `dist/curs` dan `dist/curs.sha256`), lalu jalankan seluruh tes dengan `PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src python3 -m unittest discover -s tests`.
 - Tes installer memakai `HOME` palsu, `CURS_OS_RELEASE` palsu, stub `sudo`/package manager, dan wheel `win2xcur` palsu lewat `CURS_WIN2XCUR_JSON_URL` — **tidak pernah menjalankan sudo sungguhan atau menyentuh `~` asli**.
@@ -235,23 +230,19 @@ Source dan build aplikasi (`src/curs/`, `tests/`, `build.py`, `dist/curs`) dikel
 
 ### 🚀 Quick install
 
-The `alip-sigma/curs` repository **only contains the installer**. The app build (`dist/curs` + `dist/curs.sha256`) is hosted separately at your public URL. Point `CURS_APP_URL` at the base URL that serves both (the installer downloads `<CURS_APP_URL>/dist/curs` and `<CURS_APP_URL>/dist/curs.sha256`):
+The `alip-sigma/curs` repository **only contains the installer**. The app build (`dist/curs` + `dist/curs.sha256`) is hosted separately in the **[alip-sigma/curs-build](https://github.com/alip-sigma/curs-build)** artifact repository. The installer defaults to `CURS_APP_URL=https://raw.githubusercontent.com/alip-sigma/curs-build/main` (it downloads `<CURS_APP_URL>/dist/curs` and `<CURS_APP_URL>/dist/curs.sha256`):
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/alip-sigma/curs/main/install.sh \
-  | CURS_APP_URL="<URL_APP>" bash
+curl -fsSL https://raw.githubusercontent.com/alip-sigma/curs/main/install.sh | bash
 ```
 
 The repository-root bootstrap (`install.sh`) runs `installer/install.sh` inside a local checkout; when piped it downloads `installer/install.sh` from the installer repository (`CURS_INSTALLER_URL`, default `https://raw.githubusercontent.com/alip-sigma/curs/main`). You can also invoke the installer directly:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/alip-sigma/curs/main/installer/install.sh \
-  | CURS_APP_URL="<URL_APP>" bash
+curl -fsSL https://raw.githubusercontent.com/alip-sigma/curs/main/installer/install.sh | bash
 ```
 
-> `CURS_APP_URL` is required in download mode. Without it the installer stops with a clear message and writes an error log. The app build is never downloaded from this installer repository.
->
-> Pipeline note: an environment variable placed before `curl` is not passed to `bash` automatically. Put it after `|` as shown above, or export it first: `export CURS_APP_URL="<URL_APP>"`.
+> Want a different artifact host? Override `CURS_APP_URL` after the pipe: `curl -fsSL .../install.sh | CURS_APP_URL="<URL_APP>" bash` (or `export` it first). The app build is never downloaded from this installer repository.
 
 **From a git checkout (uses local `dist/` when present):**
 
@@ -260,13 +251,12 @@ git clone https://github.com/alip-sigma/curs.git curs && cd curs
 bash installer/install.sh
 ```
 
-If your development workspace also has `dist/curs` and `dist/curs.sha256` next to the `installer/` folder, the installer uses those local artifacts (faster and offline for the `curs` component). Force downloading from `CURS_APP_URL` with `CURS_FORCE_DOWNLOAD=1`.
+If your development workspace also has `dist/curs` and `dist/curs.sha256` next to the `installer/` folder, the installer uses those local artifacts (faster and offline for the `curs` component). Force downloading from `CURS_APP_URL` with `CURS_FORCE_DOWNLOAD=1` (e.g. `CURS_FORCE_DOWNLOAD=1 bash installer/install.sh`).
 
 **Non-interactive (safe defaults: `curs` + `win2xcur`, `~/.local/bin`, no sudo):**
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/alip-sigma/curs/main/install.sh \
-  | CURS_APP_URL="<URL_APP>" bash -s -- --yes
+curl -fsSL https://raw.githubusercontent.com/alip-sigma/curs/main/install.sh | bash -s -- --yes
 # or from a local checkout:
 bash installer/install.sh --yes --lang en
 ```
@@ -301,8 +291,8 @@ In a terminal, the installer shows arrow menus. Keys: **↑/↓** move, **Space*
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `CURS_APP_URL` | empty | Base URL hosting `dist/curs` and `dist/curs.sha256` (`file://...` is allowed). **Required** in download mode; the app build is hosted separately from the installer repo. |
-| `CURS_REPO_URL` | empty | Legacy alias for `CURS_APP_URL` (still supported for old scripts). |
+| `CURS_APP_URL` | `https://raw.githubusercontent.com/alip-sigma/curs-build/main` | Base URL hosting `dist/curs` and `dist/curs.sha256` (`file://...` is allowed). The app build is hosted separately in the `curs-build` repo. |
+| `CURS_REPO_URL` | empty | Legacy alias for `CURS_APP_URL` (overrides the default when set; still supported for old scripts). |
 | `CURS_INSTALLER_URL` | `https://raw.githubusercontent.com/alip-sigma/curs/main` | Base URL of the installer repository; used by the `install.sh` bootstrap when piped to download `installer/install.sh`. |
 | `CURS_LANG` | config / `id` | Initial installer/app language when no config exists or `--lang` is not given. |
 | `CURS_FORCE_DOWNLOAD` | `0` | `1` = ignore local `dist/` and force downloading from `CURS_APP_URL`. |
@@ -354,8 +344,8 @@ What happens:
 | Symptom | Fix |
 |---|---|
 | `curs: ... not in PATH yet` | Run `export PATH="$HOME/.local/bin:$PATH"` or add it to `~/.bashrc`/`~/.zshrc` (fish hint is printed too). |
-| Checksum mismatch / `dist/curs.sha256` missing | For local artifacts, rebuild `dist/curs` + `dist/curs.sha256` in the app workspace and retry. For download mode, ensure `CURS_APP_URL` is correct and that URL hosts `dist/curs` + `dist/curs.sha256`. |
-| `CURS_APP_URL is not set` | Host `dist/curs` and `dist/curs.sha256` at a public URL, then re-run with `CURS_APP_URL="<URL_APP>"` after the pipe in the piped command (or export it first). |
+| Checksum mismatch / `dist/curs.sha256` missing | For local artifacts, rebuild `dist/curs` + `dist/curs.sha256` in the app workspace and retry. For download mode, ensure `CURS_APP_URL` is correct (default: `alip-sigma/curs-build`) and that URL hosts `dist/curs` + `dist/curs.sha256`. |
+| Downloading `dist/curs` fails | Check your connection and whether `https://raw.githubusercontent.com/alip-sigma/curs-build/main/dist/curs` (or your `CURS_APP_URL`) is reachable with `curl -fsSL`. |
 | `win2xcur` fails to install | On Debian/Ubuntu make sure `python3-venv` is installed. The app still works with its built-in converter when `win2xcur` fails at runtime. For `win2xcur` conversion, make sure ImageMagick/`libmagickwand-dev` is installed. |
 | `An interactive terminal is required` | Run from a terminal, or use `--yes` for non-interactive mode. |
 | Want no menus | `bash installer/install.sh --yes` (safe defaults). |
@@ -398,7 +388,7 @@ This repository deliberately **contains only the installer**:
 └── README.md                  # installer repository landing page
 ```
 
-The app source and build (`src/curs/`, `tests/`, `build.py`, `dist/curs`) are maintained **separately** in the local development workspace and are not uploaded to this repository. The `dist/curs` + `dist/curs.sha256` artifacts must be hosted at a public URL pointed to by `CURS_APP_URL` for download mode to work.
+The app source and build (`src/curs/`, `tests/`, `build.py`, `dist/curs`) are maintained **separately** in the local development workspace and are not uploaded to this repository. The `dist/curs` + `dist/curs.sha256` artifacts are hosted in the separate public **`alip-sigma/curs-build`** repository; the default `CURS_APP_URL` points there. After rebuilding the app, upload both artifacts to `curs-build` so the installer downloads the latest build.
 
 - In the local development workspace (which holds the app + tests): rebuild artifacts with `python3 build.py` (writes `dist/curs` and `dist/curs.sha256`), then run the whole test suite with `PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src python3 -m unittest discover -s tests`.
 - Installer tests use fake `HOME`, fake `CURS_OS_RELEASE`, stub `sudo`/package managers, and a fake `win2xcur` wheel via `CURS_WIN2XCUR_JSON_URL` — they **never run real sudo or touch the real `~`**.
