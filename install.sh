@@ -29,5 +29,7 @@ else
   exit 1
 fi
 rc=0
-bash "$tmpdir/install.sh" "$@" || rc=$?
+# Jalankan sebagai skrip pipa (BASH_SOURCE kosong) agar installer membuka /dev/tty
+# untuk input menu, bukan membaca sisa baris bootstrap dari stdin.
+bash -s -- "$@" < "$tmpdir/install.sh" || rc=$?
 exit "$rc"
